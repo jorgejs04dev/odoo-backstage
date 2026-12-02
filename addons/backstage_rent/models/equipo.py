@@ -1,9 +1,14 @@
-from odoo import models, fields
+from odoo import models, fields #Trae de Odoo las herramientas que se van a usar:
+                                #models: la base para crear un modelo(una tabla)
+                                #fields: tipos de campo(las columnas)
 
+'''
 
-class Equipo(models.Model):
-    _name = 'backstage.equipo'
-    _description = 'Equipo audiovisual'
+'''
+class Equipo(models.Model):     #Creamos la clase Equipo. El models.Model indica que esta clase hereda de Model.(Model es un modelo con tablas en una base de datos)
+
+    _name = 'backstage.equipo'          #Es el nombre técnico del modelo. Odoo crea en PostgreSQL la tabla llamada backstage_equipo
+    _description = 'Equipo audiovisual' #Un nombre legible para las personas.
 
     name = fields.Char(string='Nombre', required=True)
     categoria = fields.Selection([
@@ -26,3 +31,5 @@ class Equipo(models.Model):
     active = fields.Boolean(string='Activo', default=True)
     
     imagen = fields.Image(string='Foto', max_width=1024,max_height=1024 )
+
+    alquiler_ids = fields.One2many('backstage.alquiler', 'equipo_id',sting='Alquileres') #Esto se lee como: los alquileres cuyo equipo_id es este equipo. Odoo simplemente los está buscando
