@@ -1,0 +1,48 @@
+# ==== Consultas de ejemplo (Clase 4) ===
+''' Entrar: docker compose exec odoo odoo shell -d backstage \
+ --db_host=db --db_user=odoo --db_password=odoo --no-http '''
+# Salir: exit() No guarda automáticamente, hay que hacerlo con env.cr.commit()
+
+# env da acceso a los modelos: cada vez que vaya a hacer consultas e  un modelo, debo guardarlo en alguna variable.
+# guardo el de equipos en una variable (no muestra nada )
+equipos = env['backstage.equipo']
+
+# search: sirve para consultar los registros que cumplen el dominio.
+# mapped: la lista mostrada por un campo concreto
+equipos.search([('estado', '=', 'disponible')]).mapped('name')
+# ['Sony FX3', 'DJI Mavic 3']
+
+# search_count: cuenta cuantos cumplen el dominio
+equipos.search_count([('categoria', '=', 'camara')])
+# 2
+
+# browse: el registro con ese id (Odoo pone el id solo: 1,2,3 ... al crear cada registro) .name lee su nombre
+equipos.browse(1).name
+# 'Sony FX3'
+
+alquileres = env['backstage.alquiler']
+
+
+# != significa distinto de : los alquileres que no son presupuesto (en curso o devueltos)
+# mapped ('total') hece la lista de sus totales y sum() lo suma: lo facturado
+sum(alquileres.search([('estado', '!=', 'presupuesto')]).mapped('total'))
+# 760.0
+
+# 
+# 
+alquileres.search([('cliente_id.name', 'ilike', 'bodas')]).mapped('total')
+# [280.0]
+
+# Consultas propias:
+
+# Mostrar los nombres de los equipos que cuestan más de 50 € al día.
+equipos.search([('precio_dia', '>', 50)]).mapped('name')
+#
+
+# Contar cuántos equipos están en reparación.
+equipos.search_count([('estado', '=', 'reparacion')])
+# 1
+
+# Mostrar los totales de los alquileres que están en curso.
+alquileres.search([('estado', '=', 'en_curso')]).mapped('total')
+# [280.0, 210.0, 175.0]
