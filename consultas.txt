@@ -37,7 +37,7 @@ alquileres.search([('cliente_id.name', 'ilike', 'bodas')]).mapped('total')
 
 # Mostrar los nombres de los equipos que cuestan más de 50 € al día.
 equipos.search([('precio_dia', '>', 50)]).mapped('name')
-#
+#['Sony FX3', 'Canon R6', 'DJI Mavic 3']
 
 # Contar cuántos equipos están en reparación.
 equipos.search_count([('estado', '=', 'reparacion')])

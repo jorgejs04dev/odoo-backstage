@@ -49,3 +49,68 @@ La licencia que tenemos en el manifest es LGPL-3, por lo que podemos utilizar, m
 | Issue | Problema | Causa | Solución |
 |---|---|---|---|
 | *[#1](enlace a la issue)* | | | |
+
+
+## Apartado 1 · Mi módulo `backstage_rent`
+
+
+### 1. Modelos y campos
+
+#### `backstage.equipo`
+
+| Campo | Tipo | Para qué sirve |
+|---|---|---|
+| `name` | `Char` | Es el nombre del equipo |
+| `categoria` | `Selection` | Deja elegir entre diferentes categorías |
+| `precio_dia` | `Float` | Indica lo que cuesta el alquiler de cada equipo por dia. |
+| `estado` | `Selection` | Indica el estado actual (disponible, alquilado, reparación) del equipo.  |
+| `imagen` | `Image` | Representa la imagen del equipo |
+| `alquiler_ids` | `One2many` | Indica los alquileres cuyo equipo_id es este equipo |
+| `fecha_compra` | `Date` | Representa la fecha de compra del equipo |
+| `notas` | `Text` | Permite añadir una nota al equipo |
+| `active` | `Boolean` | Permite saber si el producto está disponible o descatalogado |
+
+#### `backstage.alquiler`
+
+| Campo | Tipo | Para qué sirve |
+|---|---|---|
+| `equipo_id` | `Many2one` | Un equipo puede tener muchos alquileres |
+| `cliente_id` | `Many2one` | Un cliente puede tener muchos alquileres |
+| `fecha_inicio` y `fecha_fin` | `Date` | Indican las fechas de inicio y fin respectivamente |
+| `estado` | `Selection` | Indica el estado del alquiler  |
+| `dias` y `total` | `Integer y Float`  | Días calcula cuántos días está retrasado un alquiler. Total calcula el monto de un alquiler incluyendo los días de retraso|
+
+### 2. Cómo se calcula el total
+
+`_compute_total` es un método que calcula el total de un alquiler. Para ello, primero calcula los días de retraso y luego multiplica el precio por día del equipo por la cantidad de días que ha estado alquilado.
+ `@api.depends`  es un decorador que indica que el método depende de los campos `fecha_inicio`, `fecha_fin` y `equipo_id.precio_dia`. Si alguno de estos campos cambia, el método se ejecutará automáticamente para recalcular el total.
+
+```python
+def _compute_total(self):
+        for alquiler in self:
+            if alquiler.fecha_inicio and alquiler.fecha_fin:
+                alquiler.dias = (alquiler.fecha_fin - alquiler.fecha_inicio).days + 1
+            else:
+                alquiler.dias = 0
+            alquiler.total = alquiler.dias * alquiler.equipo_id.precio_dia
+
+```
+
+### 3. Consultas con `odoo shell`
+
+```python
+equipos.search([('precio_dia', '>', 50)]).mapped('name')
+#['Sony FX3', 'Canon R6', 'DJI Mavic 3']
+
+equipos.search_count([('estado', '=', 'reparacion')])
+# 1
+
+alquileres.search([('estado', '=', 'en_curso')]).mapped('total')
+# [280.0, 210.0, 175.0]
+```
+
+### 4. Capturas
+
+![Catálogo de equipos](docs/catalogo.png)
+
+![Formulario de un alquiler con su total](docs/alquiler.png)

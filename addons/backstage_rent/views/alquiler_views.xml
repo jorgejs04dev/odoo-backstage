@@ -63,4 +63,22 @@
     <menuitem id="menu_backstage_alquileres" name="Alquileres"
               parent="menu_backstage_root"
               action="action_backstage_alquiler"/>
+              
+    <record id="view_backstage_alquiler_kanban" model="ir.ui.view">
+        <field name="name">backstage.alquiler.kanban</field>
+        <field name="model">backstage.alquiler</field>
+        <field name="arch" type="xml">
+        <kanban default_group_by="estado">
+            <templates>
+            <t t-name="card">
+            <field name="equipo_id" class="fw-bold fs-5"/>
+            <field name="cliente_id"/>
+            <div><field name="fecha_inicio"/> → <field name="fecha_fin"/></div>
+            <div class="fw-bold"><field name="total"/> €</div>
+            </t>
+            </templates>
+        </kanban>
+        </field>
+    </record> 
+           
 </odoo>
