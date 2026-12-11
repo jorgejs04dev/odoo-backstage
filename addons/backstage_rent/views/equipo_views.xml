@@ -103,6 +103,7 @@
         <field name="name">Equipos</field>
         <field name="res_model">backstage.equipo</field>
         <field name="view_mode">kanban,list,form</field> 
+        <field name="context">{'search_default_disponibles': 1}</field>
         <!-- qué visitas tiene y en qué orden: kanban se abre por defecto   -->
     </record>
 
