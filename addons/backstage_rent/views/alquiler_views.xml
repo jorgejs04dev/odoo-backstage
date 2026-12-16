@@ -12,10 +12,7 @@
                 <field name="fecha_fin"/>
                 <field name="dias"/>
                 <field name="total" sum="Total"/>
-                <field name="estado" widget="badge"
-                       decoration-info="estado == 'presupuesto'"
-                       decoration-warning="estado == 'en_curso'"
-                       decoration-success="estado == 'devuelto'"/>
+                <field name="estado" widget="badge" decoration-info="estado == 'presupuesto'" decoration-warning="estado == 'en_curso'" decoration-success="estado == 'devuelto'"/>
             </list>
         </field>
     </record>
@@ -27,8 +24,7 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <field name="estado" widget="statusbar"
-                           options="{'clickable': '1'}"/>
+                    <field name="estado" widget="statusbar" options="{'clickable': '1'}"/>
                 </header>
                 <sheet>
                     <group>
@@ -53,32 +49,47 @@
         </field>
     </record>
 
+    <!-- Calendario de alquileres: cópialo en alquiler_views.xml, antes de la acción -->
+    <record id="view_backstage_alquiler_calendar" model="ir.ui.view">
+        <field name="name">backstage.alquiler.calendar</field>
+        <field name="model">backstage.alquiler</field>
+        <field name="arch" type="xml">
+            <calendar string="Calendario de alquileres" date_start="fecha_inicio" date_stop="fecha_fin" color="equipo_id" mode="month" quick_create="0">
+                <field name="cliente_id"/>
+                <field name="total"/>
+            </calendar>
+        </field>
+    </record>
+
     <!-- Acción y menú -->
     <record id="action_backstage_alquiler" model="ir.actions.act_window">
         <field name="name">Alquileres</field>
         <field name="res_model">backstage.alquiler</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">kanban,list,form,calendar</field>
     </record>
     <!-- Aquí le decimos que cree un submenú llamado alquilerres n la barra superior al lado de Equipos. -->
-    <menuitem id="menu_backstage_alquileres" name="Alquileres"
-              parent="menu_backstage_root"
-              action="action_backstage_alquiler"/>
-              
+    <menuitem id="menu_backstage_alquileres" name="Alquileres" parent="menu_backstage_root" action="action_backstage_alquiler"/>
+
     <record id="view_backstage_alquiler_kanban" model="ir.ui.view">
         <field name="name">backstage.alquiler.kanban</field>
         <field name="model">backstage.alquiler</field>
         <field name="arch" type="xml">
-        <kanban default_group_by="estado">
-            <templates>
-            <t t-name="card">
-            <field name="equipo_id" class="fw-bold fs-5"/>
-            <field name="cliente_id"/>
-            <div><field name="fecha_inicio"/> → <field name="fecha_fin"/></div>
-            <div class="fw-bold"><field name="total"/> €</div>
-            </t>
-            </templates>
-        </kanban>
+            <kanban default_group_by="estado">
+                <templates>
+                    <t t-name="card">
+                        <field name="equipo_id" class="fw-bold fs-5"/>
+                        <field name="cliente_id"/>
+                        <div>
+                            <field name="fecha_inicio"/>
+ →                            <field name="fecha_fin"/>
+                        </div>
+                        <div class="fw-bold">
+                            <field name="total"/>€
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
         </field>
-    </record> 
-           
+    </record>
+
 </odoo>

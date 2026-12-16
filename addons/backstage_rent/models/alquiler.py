@@ -22,6 +22,7 @@ class Alquiler(models.Model):
     dias = fields.Integer(string='Días', compute='_compute_total', store=True) 
     #compute: Indica que es un campo calculado. (su valor no lo indica nadie a mano, se calcula con un metodo)
     total = fields.Float(string='Total (€)', compute='_compute_total', store=True)
+    tipo_cliente = fields.Selection(related='cliente_id.tipo_cliente', string='Tipo de cliente', store=True)
 
     @api.depends('fecha_inicio', 'fecha_fin', 'equipo_id.precio_dia')
     def _compute_total(self):
