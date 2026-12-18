@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 1. La ACCIÓN: añade «Contrato de alquiler» al botón Imprimir de los alquileres -->
+    <record id="action_report_contrato" model="ir.actions.report">
+        <field name="name">Contrato de alquiler</field>
+        <field name="model">backstage.alquiler</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">backstage_rent.report_contrato</field>
+        <field name="report_file">backstage_rent.report_contrato</field>
+        <field name="print_report_name">'Contrato - %s' % object.equipo_id.name</field>
+        <field name="binding_model_id" ref="model_backstage_alquiler"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- 2. La PLANTILLA QWeb: el HTML del contrato. docs = los alquileres elegidos -->
+    <template id="report_contrato">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <!-- external_layout pone la cabecera y el pie con los datos de TU empresa -->
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Contrato de alquiler</h2>
+                        <p t-if="o.estado == 'presupuesto'" class="text-danger">
+                            <strong>PRESUPUESTO: este documento todavía no es un contrato.</strong>
+                        </p>
+
+                        <h4 class="mt-4">Cliente</h4>
+                        <p>
+                            <strong t-field="o.cliente_id.name"/><br/>
+                            <span t-field="o.cliente_id.street"/>
+                            <span t-field="o.cliente_id.city"/>
+                            NIF: <span t-field="o.cliente_id.vat"/><br/>
+                            Tipo de cliente: <span t-field="o.cliente_id.tipo_cliente"/>
+                        </p>
+
+                        <h4 class="mt-4">Equipo y fechas</h4>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Equipo</th>
+                                    <th>Desde</th>
+                                    <th>Hasta</th>
+                                    <th class="text-end">Días</th>
+                                    <th class="text-end">Precio por día</th>
+                                    <th class="text-end">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span t-field="o.equipo_id.name"/></td>
+                                    <td><span t-field="o.fecha_inicio"/></td>
+                                    <td><span t-field="o.fecha_fin"/></td>
+                                    <td class="text-end"><span t-field="o.dias"/></td>
+                                    <td class="text-end"><span t-field="o.precio_dia"/> €</td>
+                                    <td class="text-end"><strong><span t-field="o.total"/> €</strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h4 class="mt-4">Condiciones</h4>
+                        <ol>
+                            <li>El cliente devuelve el equipo el <span t-field="o.fecha_fin"/> en el mismo estado en que lo recibe.</li>
+                            <li>Cada día de retraso se cobra al precio por día del equipo.</li>
+                            <li>Los golpes y las piezas que falten se cobran aparte.</li>
+                            <li>La fianza es de <span t-esc="o.precio_dia * 3"/> €.</li>
+                        </ol>
+
+                        <div class="row mt-5">
+                            <div class="col-6">Firma de BackStage Rent</div>
+                            <div class="col-6">Firma del cliente</div>
+                        </div>
+                        Fecha: <span t-esc="time.strftime('%d/%m/%Y')"/> 
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

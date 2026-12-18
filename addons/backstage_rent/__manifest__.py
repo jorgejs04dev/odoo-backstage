@@ -12,6 +12,7 @@
         'views/alquiler_views.xml',
         'views/busqueda_views.xml',
         'views/contacto_views.xml',
+        'report/contrato_report.xml',
     ],
     'application': True,
     'installable': True,

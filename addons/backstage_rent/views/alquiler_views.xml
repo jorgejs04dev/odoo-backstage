@@ -24,6 +24,8 @@
         <field name="arch" type="xml">
             <form>
                 <header>
+                    <button name="%(action_report_contrato)d" type="action"
+                         string="Imprimir contrato" class="btn-primary"/>
                     <field name="estado" widget="statusbar" options="{'clickable': '1'}"/>
                 </header>
                 <sheet>
